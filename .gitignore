@@ -1,0 +1,6 @@
+.openai/
+.env
+.env.*
+node_modules/
+*.genesis.json
+.DS_Store

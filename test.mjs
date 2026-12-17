@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import * as g from './dist/engine.mjs';
+let u=g.makeUniverse('Test','Test universe','2027-01-31','blank'),t=u.timelines[0];
+let e=g.createEntity(t,{name:'Mira',type:'Character',description:'Founder'}),nation=g.createEntity(t,{name:'Namar',type:'Nation',description:'A nation'});
+e.relations.push({target:nation.id,label:'Citizen of'});g.checkpoint(t,'Connected');
+let c=g.createCompany(t,{name:'Exo',sector:'Tech',cash:100000,ceo:e.id}),p=g.launchProduct(t,c,{name:'Connect',price:10,customers:1000});
+assert.equal(c.customers,1000);assert.equal(c.ceo,e.id);let initial=t.checkpoints[0];
+g.advance(t,'month',()=>.9);assert.equal(t.date,'2027-02-28');assert(c.revenue>0);assert(c.history.length===1);assert(t.events.some(e=>e.refs.includes(c.id)&&e.category==='Business'));
+let b=g.forkTimeline(u,t,initial,'Alternate');assert.equal(b.date,'2027-01-31');assert.equal(b.companies[0].customers,1000);b.companies[0].cash=0;assert.notEqual(t.companies[0].cash,0);
+b.ideas.push({id:'a',title:'A',body:'First',links:[]},{id:'b',title:'B',body:'Second',links:[]});let combo=g.combineIdeas(b,b.ideas[0],b.ideas[1]);assert.deepEqual(combo.links,['a','b']);assert.equal(t.ideas.length,0);
+b.settings.autonomy=100;b.settings.chaos=100;b.settings.approval=true;g.advance(b,'month',()=>.01);assert(b.pending.length);let prop=b.pending[0];let before=b.companies[0].reputation;g.applyProposal(b,prop,true);assert.equal(b.pending.length,0);assert.notEqual(b.companies[0].reputation,before);
+let backup=JSON.parse(JSON.stringify(u));assert.equal(g.validateUniverse(backup).timelines.length,2);assert.throws(()=>g.validateUniverse({name:'bad'}));assert.equal(g.nextDate('2028-02-29','year'),'2029-02-28');
+b.settings.autonomy=0;let cash=b.companies[0].cash;g.advance(b,'day',()=>.1);assert.equal(b.companies[0].cash,cash);
+assert.equal((await g.enrichNarrative({title:'A',body:'B'},()=>({body:'C'}))).body,'C');
+assert.equal((await g.enrichNarrative({title:'A',body:'B'},()=>{throw Error('offline')})).body,'B');
+console.log('PASS: entity links, company/product finances, date advancement, contextual events, independent historical forks, Spark combination, approval, import validation, manual mode and narrative fallback');
