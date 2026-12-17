@@ -14,3 +14,16 @@ b.settings.autonomy=0;let cash=b.companies[0].cash;g.advance(b,'day',()=>.1);ass
 assert.equal((await g.enrichNarrative({title:'A',body:'B'},()=>({body:'C'}))).body,'C');
 assert.equal((await g.enrichNarrative({title:'A',body:'B'},()=>{throw Error('offline')})).body,'B');
 console.log('PASS: entity links, company/product finances, date advancement, contextual events, independent historical forks, Spark combination, approval, import validation, manual mode and narrative fallback');
+let connected=g.makeUniverse('Connected','', '2027-01-01','blank'),ct=connected.timelines[0];
+let country=g.createEntity(ct,{name:'Meridian',type:'Nation'}),leader=g.createEntity(ct,{name:'Keya',type:'Character'}),org=g.createEntity(ct,{name:'Research Guild',type:'Organization'}),location=g.createEntity(ct,{name:'Asterra',type:'Location'});
+leader.relations.push({target:country.id,label:'Citizen of'});org.relations.push({target:country.id,label:'Based in'});country.relations.push({target:location.id,label:'Located on'});
+let business=g.createCompany(ct,{name:'Meridian Labs',sector:'Tech',cash:100000,ceo:leader.id});g.launchProduct(ct,business,{name:'Link',price:25,customers:10000});g.initDynamics(ct);
+assert.equal(g.companyNation(ct,business).id,country.id);
+ct.settings.autonomy=100;ct.settings.chaos=0;g.advance(ct,'month',()=>.99);
+assert(country.sim.prosperity>50);assert(country.sim.employment>0);assert(leader.sim.influence>50);assert(org.sim.influence>50);assert(location.sim.development>50);
+assert(ct.events.some(e=>e.refs.includes(country.id)&&e.refs.includes(business.id)&&e.category==='World'));
+assert(ct.events.some(e=>e.refs.includes(leader.id)&&e.refs.includes(business.id)));
+let low=g.clone(ct),high=g.clone(ct);low.entities.find(e=>e.id===country.id).sim.prosperity=5;high.entities.find(e=>e.id===country.id).sim.prosperity=95;g.advance(low,'month',()=>.5);g.advance(high,'month',()=>.5);assert(high.companies[0].customers>low.companies[0].customers);
+let cp=ct.checkpoints[0];let alternate=g.forkTimeline(connected,ct,cp,'Different outcome');alternate.entities.find(e=>e.id===country.id).sim.stability=0;assert.notEqual(country.sim.stability,0);
+let legacy=g.clone(ct);delete legacy.entities[0].sim;delete legacy.companies[0].headquarters;g.initDynamics(legacy);assert.equal(legacy.entities[0].sim.prosperity,50);assert.equal(legacy.companies[0].headquarters,'');
+console.log('PASS: company–nation feedback, CEO influence, organization influence, location development, contextual cross-entity events, historical isolation, legacy save compatibility');
