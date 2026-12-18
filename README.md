@@ -1,50 +1,36 @@
-# Genesis — First Light
+# Genesis
 
-Genesis is a local-first creative simulation sandbox combining WorldForge,
-Founder, Butterfly, and Spark. The web application operates entirely in the
-browser using JavaScript modules and IndexedDB, with no API key required.
+Create anything. See what happens.
 
-## Run locally
+Genesis is a creative simulation sandbox that combines
+worldbuilding, business simulation, alternate timelines,
+and creative experimentation.
 
-Use a static web server from the project root:
+## Four Creation Engines
 
-```sh
-python -m http.server 8000 --directory dist
-```
+- WorldForge — Create fictional worlds.
+- Founder — Establish and manage companies.
+- Butterfly — Explore alternate realities.
+- Spark — Capture and develop creative ideas.
 
-Open http://localhost:8000. Modern browsers support the required JavaScript modules and IndexedDB.
+## Current Official Release
 
-## Tests
+Genesis v0.1.0 — First Light (Alpha)
 
-```sh
-node test.mjs
-```
+Visit the Releases page to download the playable edition.
 
-## Versions
+## How to Play
 
-- 0.1.0: First Light playable alpha — universe creation, entities, company/product
-  finances, historical branches, ideas, news, import/export, and local saves.
-- 0.1.1: Living Connections patch — modeled jobs, nation prosperity/stability,
-  company headquarters, CEO influence/trust, evolving relationships and
-  cross-entity economic feedback.
+1. Download the playable ZIP from Releases.
+2. Extract the ZIP file.
+3. Open "Play Genesis.html" in your browser.
 
-The original 0.1 commit remains in Git history. The AI narrative adapter is a
-source-level extension hook only; no live AI provider is configured.
-Societal and economic indicators are fictional, simplified simulation models.
-Export your universes regularly; browser data is not synchronized.
+## Development
 
-No open-source license has been selected. Do not assume that repository
-visibility grants permission to redistribute or modify this code.
+Genesis is in early alpha. Future updates will be developed
+gradually with feedback from the community.
 
-## Planned roadmap
+## Feedback
 
-| Version | Codename |
-| --- | --- |
-| 0.2 | Living Worlds |
-| 0.3 | Empire |
-| 0.4 | Fracture |
-| 0.5 | Imagination |
-| 0.6 | Beyond |
-| 1.0 | Genesis |
-
-These are planned milestones; scope and timing may change.
+Suggestions and bug reports are welcome through GitHub Issues
+and the official Genesis Discord community.
